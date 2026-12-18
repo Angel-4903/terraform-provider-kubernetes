@@ -19,6 +19,8 @@ import (
 	"github.com/hashicorp/terraform-provider-kubernetes/internal/framework/provider/corev1"
 	pfunctions "github.com/hashicorp/terraform-provider-kubernetes/internal/framework/provider/functions"
 	"github.com/hashicorp/terraform-provider-kubernetes/internal/framework/provider/nodev1"
+	"github.com/hashicorp/terraform-provider-kubernetes/internal/framework/provider/rbacv1"
+	"github.com/hashicorp/terraform-provider-kubernetes/internal/framework/provider/schedulingv1"
 )
 
 // Ensure KubernetesProvider satisfies various provider interfaces.
@@ -197,13 +199,25 @@ func (p *KubernetesProvider) Schema(ctx context.Context, req provider.SchemaRequ
 func (p *KubernetesProvider) Resources(ctx context.Context) []func() resource.Resource {
 	return []func() resource.Resource{
 		admissionregistrationv1.NewValidatingAdmissionPolicy,
+		corev1.NewLimitRangeV1,
+		rbacv1.NewClusterRoleBindingV1,
+		corev1.NewConfigMapV1,
+		corev1.NewConfigMapV1Data,
 		corev1.NewNamespaceV1,
+		corev1.NewResourceQuotaV1,
+		corev1.NewSecretV1Data,
 		nodev1.NewRuntimeClassV1,
+		rbacv1.NewRoleBindingV1,
+		rbacv1.NewRoleV1,
+		schedulingv1.NewPriorityClassV1,
 	}
 }
 
 func (p *KubernetesProvider) DataSources(ctx context.Context) []func() datasource.DataSource {
-	return []func() datasource.DataSource{}
+	return []func() datasource.DataSource{
+		corev1.NewAllNamespacesDataSource,
+		corev1.NewNamespaceV1DataSource,
+	}
 }
 
 func (p *KubernetesProvider) EphemeralResources(ctx context.Context) []func() ephemeral.EphemeralResource {
